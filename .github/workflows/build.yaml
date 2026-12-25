@@ -31,11 +31,14 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Android SDK hazırla
-        uses: android-actions/setup-android@v3
-
-      - name: Android 35 platformunu kur
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Android 35 platformunu ve lisansları hazırla
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -f "$SDKMANAGER" ]; then
+            SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -name "sdkmanager" | head -n 1)
+          fi
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Gradle kur
         uses: gradle/actions/setup-gradle@v4
